@@ -10,6 +10,8 @@ import Combine
 
 class BedtimeMonitor: ObservableObject {
     @AppStorage("bedtime") var bedtime: Date = Calendar.current.date(bySettingHour: 23, minute: 0, second: 0, of: Date()) ?? Date()
+    @AppStorage("originalTimeZone") var originalTimeZone: String = TimeZone.current.identifier
+    
     private var timer: Timer?
     private let alertManager: AlertWindowManager = AlertWindowManager.shared
 
@@ -37,8 +39,11 @@ class BedtimeMonitor: ObservableObject {
     }
 
     private func checkBedtime() {
-        let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        let bedtimeComponents = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
+        var calendar = Calendar.current
+        calendar.timeZone = TimeZone(identifier: originalTimeZone) ?? TimeZone.current
+        
+        let now = calendar.dateComponents([.hour, .minute], from: Date())
+        let bedtimeComponents = calendar.dateComponents([.hour, .minute], from: bedtime)
         if now.hour == bedtimeComponents.hour && now.minute == bedtimeComponents.minute {
             alertManager.showAlert()
         }

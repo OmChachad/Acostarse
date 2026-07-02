@@ -9,9 +9,17 @@ import SwiftUI
 
 struct BedtimeConfigurationView: View {
     @AppStorage("bedtime") var bedtime: Date = Calendar.current.date(bySettingHour: 23, minute: 0, second: 0, of: Date()) ?? Date()
+    @AppStorage("originalTimeZone") var originalTimeZone: String = TimeZone.current.identifier
     @AppStorage("strictMode") var strictMode: Bool = false
     
     @FocusState var isFocused: Bool
+    
+    var originalCalendar: Calendar {
+        var calendar = Calendar.current
+        calendar.timeZone = TimeZone(identifier: originalTimeZone) ?? TimeZone.current
+        
+        return calendar
+    }
     
     var body: some View {
         VStack {
@@ -33,6 +41,7 @@ struct BedtimeConfigurationView: View {
                     .focused($isFocused)
                     .transition(.blurReplace)
                     .shadow(color: .black.opacity(0.1), radius: 5, y: 2)
+                    .environment(\.calendar, originalCalendar)
                 
                 if isFocused {
                     Button("Done", systemImage: "checkmark") {
